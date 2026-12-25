@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Pacifico&display=swap" rel="stylesheet"><style>body{margin:0}canvas{display:block;width:100vw;height:100vh}</style><body><canvas id=c></canvas>
+<script src="../js/vendor/three.min.js"></script><script src="../js/logic.js"></script><script src="../js/bot.js"></script><script src="../js/hamster3d.js"></script><script src="../js/food3d.js"></script><script src="../js/world3d.js"></script>
+<script>
+// стенд зала: tools/room.html?level=3&t=40
+const q=new URLSearchParams(location.search);const g=new Elina.Game({level:+(q.get('level')||3),seed:5,aspect:innerWidth/innerHeight,upgrades:{stove:1}});const b=new ElinaBot.Bot('casual',4);
+const w=new World3D(c);w.build(g);w.fit(innerWidth,innerHeight,1,{top:.07,bottom:.13});
+const N=+(q.get('t')||30)*60;for(let i=0;i<N;i++){b.step(g,1/60);g.update(1/60);for(const e of g.events)w.onEvent(e,g);g.events.length=0;if(i>N-90)w.update(g,1/60,null)}
+document.fonts.load('400 80px Pacifico').then(()=>document.fonts.load('900 40px Nunito')).finally(()=>{w.fontsReady();w.render();w.render();document.title='calls '+w.r.info.render.calls+' tris '+w.r.info.render.triangles});
+</script>

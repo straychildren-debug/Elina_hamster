@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#f7b885}canvas{display:block}</style><body>
+<script src="../js/vendor/three.min.js"></script><script src="../js/hamster3d.js"></script>
+<script>
+// стенд для осмотра персонажей: tools/look.html
+const T=THREE,r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(innerWidth,innerHeight);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;document.body.append(r.domElement);
+const s=new T.Scene();s.background=new T.Color('#f7b885');
+const env=new T.Scene();env.background=new T.Color('#c99a78');const b=new T.Mesh(new T.SphereGeometry(1.5),new T.MeshBasicMaterial({color:new T.Color(9,8,6.5)}));b.position.set(-3,6,5);env.add(b);const b2=b.clone();b2.position.set(5,4,3);b2.scale.setScalar(.6);env.add(b2);
+s.environment=new T.PMREMGenerator(r).fromScene(env,.03).texture;
+s.add(new T.HemisphereLight('#fff3e4','#e0935c',1.5));const d=new T.DirectionalLight('#ffe9cf',2.3);d.position.set(-4,8,6);d.castShadow=true;d.shadow.mapSize.set(2048,2048);Object.assign(d.shadow.camera,{left:-6,right:6,top:6,bottom:-6});d.shadow.radius=5;s.add(d);
+const f=new T.Mesh(new T.PlaneGeometry(40,40),new T.MeshStandardMaterial({color:'#f6ad72',roughness:.8}));f.rotation.x=-Math.PI/2;f.receiveShadow=true;s.add(f);
+const q=new URLSearchParams(location.search);const deg=+(q.get('pitch')||35);
+const c=new T.PerspectiveCamera(24,innerWidth/innerHeight,.1,100);const D=+(q.get('dist')||13);c.position.set(0,.9+Math.sin(deg*Math.PI/180)*D,Math.cos(deg*Math.PI/180)*D);c.lookAt(0,.85,0);
+const list=[[Ham.CHEF,'idle',0,0,{}],[Ham.CHEF,'walk',2.5,.8,{carry:1}],[Ham.LOOKS[0],'idle',0,-.2,{}],[Ham.LOOKS[1],'call',0,0,{}],[Ham.LOOKS[2],'walk',2,-.9,{}],[Ham.LOOKS[3],'eat',0,.2,{}],[Ham.LOOKS[4],'angry',0,0,{}],[Ham.LOOKS[5],'sit',0,.4,{}]];
+const hs=list.map((l,i)=>{const h=new Ham.Hamster(l[0]);h.root.position.set((i%4-1.5)*1.75,0,i<4?-1.1:1.1);h.root.rotation.y=l[3];h.setExpr({eat:'eat',angry:'angry',call:'call'}[l[1]]||'smile');s.add(h.root);return h});
+for(let k=0;k<70;k++)hs.forEach((h,i)=>h.update(1/60,list[i][1],list[i][2],list[i][4]));
+r.render(s,c);document.title='tris '+r.info.render.triangles+' calls '+r.info.render.calls;window.info=document.title;
+</script>
